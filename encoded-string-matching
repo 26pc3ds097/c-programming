@@ -1,0 +1,73 @@
+#include <string>
+#include <unordered_set>
+using namespace std;
+
+class Solution {
+    string s1, s2;
+    int n1, n2;
+    unordered_set<long long> visited;
+
+    long long encodeKey(int i, int j, int diff) {
+        return (static_cast<long long>(i) << 32) |
+               (static_cast<long long>(static_cast<unsigned int>(j)) << 16) |
+               static_cast<unsigned short>(diff + 2000);
+    }
+
+    bool dfs(int i, int j, int diff) {
+        if (diff == 0 && i == n1 && j == n2) return true;
+
+        long long key = encodeKey(i, j, diff);
+        if (visited.count(key)) return false;
+        visited.insert(key);
+
+        if (diff > 0) {
+            if (j < n2 && isdigit(s2[j])) {
+                int val = 0;
+                for (int k = j; k < n2 && k < j + 3 && isdigit(s2[k]); ++k) {
+                    val = val * 10 + (s2[k] - '0');
+                    if (dfs(i, k + 1, diff - val)) return true;
+                }
+            } else if (j < n2) {
+                if (dfs(i, j + 1, diff - 1)) return true;
+            }
+        } else if (diff < 0) {
+            if (i < n1 && isdigit(s1[i])) {
+                int val = 0;
+                for (int k = i; k < n1 && k < i + 3 && isdigit(s1[k]); ++k) {
+                    val = val * 10 + (s1[k] - '0');
+                    if (dfs(k + 1, j, diff + val)) return true;
+                }
+            } else if (i < n1) {
+                if (dfs(i + 1, j, diff + 1)) return true;
+            }
+        } else {
+            if (i < n1 && isdigit(s1[i])) {
+                int val = 0;
+                for (int k = i; k < n1 && k < i + 3 && isdigit(s1[k]); ++k) {
+                    val = val * 10 + (s1[k] - '0');
+                    if (dfs(k + 1, j, val)) return true;
+                }
+            } else if (j < n2 && isdigit(s2[j])) {
+                int val = 0;
+                for (int k = j; k < n2 && k < j + 3 && isdigit(s2[k]); ++k) {
+                    val = val * 10 + (s2[k] - '0');
+                    if (dfs(i, k + 1, -val)) return true;
+                }
+            } else if (i < n1 && j < n2 && s1[i] == s2[j]) {
+                if (dfs(i + 1, j + 1, 0)) return true;
+            }
+        }
+
+        return false;
+    }
+
+public:
+    bool possiblyEquals(string s1, string s2) {
+        this->s1 = move(s1);
+        this->s2 = move(s2);
+        n1 = static_cast<int>(this->s1.size());
+        n2 = static_cast<int>(this->s2.size());
+        visited.clear();
+        return dfs(0, 0, 0);
+    }
+};
